@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Årshjul Nav Land</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f9fa;
+    margin: 0;
+    padding: 20px;
+    color: #003057;
+}
+
+h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 40px;
+    cursor: pointer;
+    color: #003057;
+}
+
+.pdf-buttons {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.pdf-buttons button {
+    background: #003057;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    margin: 5px;
+    font-size: 14px;
+}
+
+.month-box {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 6px solid #003057;
+    margin-bottom: 25px;
+    box-shadow: 0 0 6px rgba(0,0,0,0.1);
+}
+
+.month-title {
+    font-size: 22px;
+    margin-bottom: 15px;
+    color: #003057;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th {
+    background: #e6eef2;
+    color: #003057;
+}
+
+th, td {
+    border: 1px solid #d0d4d8;
+    padding: 8px;
+}
+
+td[contenteditable="true"] {
+    background: #ffffff;
+}
+
+.add-row {
+    background: #00508a;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.add-row:hover {
+    background: #0073c2;
+}
+
+/* KOLONNEBREDDER */
+.col-tema {
+    width: 12%;
+}
+
+.col-hva {
+    width: 60%;
+}
+
+.col-ansvar {
+    width: 20%;
+}
+
+.col-mba {
+    width: 8%;
+    text-align: center;
+}
+
+@media print {
+    button { display: none; }
+    .pdf-buttons { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="yearTitle" contenteditable="true">Årshjul Nav Land 2025</h1>
+
+<div class="pdf-buttons">
+    <button onclick="downloadFullPDF()">Last ned årshjulet som PDF</button>
+</div>
+
+<div id="container"></div>
+
+<script>
+const months = [
+ "JANUAR","FEBRUAR","MARS","APRIL","MAI","JUNI",
+ "JULI","AUGUST","SEPTEMBER","OKTOBER","NOVEMBER","DESEMBER"
+];
+
+// DATA (samme som sist, beholdt fullt)
+const data = {
+"JANUAR":[
+["HMS","Valg av verneombud med vara i partallsår","Ledelse",""],
+["HMS","Evaluering av medarbeiderundersøkelse og utarbeidelse av tiltak","Ledelse","x"],
+["HMS","Gjennomføre ROS-analyser sammen med verneombud og ansatte","Ledelse","x"],
+["Sosial","Oppjustere sosialhjelpssatser","Fagansvarlig",""],
+["Sosial","Skatteeksport fra Sosio til skatteetaten","Fagansvarlig",""],
+["Sosial","Kostrarapportering; 11A Sosialhjelp og 11C KVP-stønad","Fagansvarlig",""],
+["Øko","Oversikt årsregnskap stat forutgående år","Enhetsleder","x"],
+["Planer","Evaluering av resultater forutgående år, virksomhetsplan Nav Land","Ledelse","x"],
+["Ledelse","Evaluere innkomne serviceklager 2. halvår forutgående år","Ledelse","x"],
+["Ledelse","Årsrydding statlig arkiv","Ledelse",""],
+["Ledelse","Utarbeide oversikt merkedager ansatte","Ledelse",""],
+["Øko","Årsverkskontroll (kommune)","Enhetsleder",""],
+["Øko","Kontroll budsjettavvik","Enhetsleder",""],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. januar)","Enhetsleder",""]
+],
+"FEBRUAR":[
+["HMS","Utarbeide HMS/IA-plan","Ledelse","x"],
+["HMS","Sjekk av førstehjelpsskrin","Ledelse",""],
+["Sosial","Evaluering av kommunalt målekort og avvik i årsrapport","Fagansvarlig","x"],
+["Sosial","Kostrarapportering; 7 og 12","Fagansvarlig",""],
+["Ledelse","Revidering av internkontrollsystem","Ledelse","x"],
+["Ledelse","Avholde partnerskapsmøte. Revidere samarbeidsavtale","Ledelse","x"],
+["Øko","Lage budsjett statlig del","Enhetsleder","x"],
+["Planer","Virksomhetsplan inneværende år etableres","Ledelse","x"],
+["Planer","Kompetanseplan inneværende år etableres – Bruk Kompasset","Ledelse","x"],
+["Marked","Bedriftsundersøkelse","Fagansvarlig",""],
+["Øko","Rapport til kommunen","Enhetsleder",""],
+["Øko","Årsverkskontroll (kommune)","Enhetsleder",""],
+["Øko","Kontroll budsjettavvik – rapportering til kommunestyret","Enhetsleder",""],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. februar)","Enhetsleder",""]
+],
+"MARS":[
+["HMS","Revidere lokal beredskapsplan og tiltakskort","Ledelse","x"],
+["HMS","Individuelle samtaler 1. kvartal","Ledelse",""],
+["HMS","Vernerunder i kontorene","Ledelse","x"],
+["HMS","Operativ risikostyring","Ledelse","x"],
+["Sosial","Skattebrev til alle som har mottatt økonomisk sosialhjelp","Fagansvarlig",""],
+["Ledelse","Avholde heldags ledersamling","Ledelse",""],
+["Ledelse","Oppdatering av oversikt egne databehandlinger","Ledelse",""],
+["Øko","Årsberetning 2024 (kommune)","Enhetsleder",""],
+["Øko","Bemanningsoversikt (kommune)","Enhetsleder",""],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. mars)","Enhetsleder",""]
+],
+"APRIL":[
+["HMS","Teste alarmer","Ledelse",""],
+["HMS","Førstehjelpskurs for alle ansatte","Ledelse",""],
+["Sosial","Årsmelding Nav Land","Enhetsleder","x"],
+["Ledelse","Mangfold og likestilling","Ledelse","x"],
+["Ledelse","Presentasjon fra verneombud/tillitsvalgte","Ledelse",""],
+["Øko","Kontroll budsjettavvik (kommune)","Enhetsleder",""],
+["Øko","Årsverkskontroll (kommune)","Enhetsleder",""],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. april)","Enhetsleder",""]
+],
+"MAI":[
+["HMS","Revidering av rutine for registrering av avvik","Ledelse","x"],
+["Sosial","Evaluering av kommunalt målekort","Fagansvarlig","x"],
+["Ledelse","Resultat- og styringsdialog","Ledelse","x"],
+["Ledelse","Tilby lønnssamtale til statlige ansatte","Ledelse",""],
+["Øko","Tertialrapport kommune (1. tertial)","Enhetsleder","x"],
+["HMS","Fellesfagdag første mandag","Ledelse",""]
+],
+"JUNI":[
+["HMS","Evaluering av tiltaksplan etter medarbeiderundersøkelse","Ledelse","x"],
+["Ledelse","Tilgangsstyring","Ledelse",""],
+["Øko","Rapport til kommunen","Enhetsleder",""],
+["Øko","Levere salderingstiltak","Enhetsleder",""],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. juni)","Enhetsleder",""]
+],
+"JULI":[
+["HMS","Ferieavvikling – kontroll og oppfølging","Ledelse",""],
+["HMS","Operativ risikostyring","Ledelse","x"],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. juli)","Enhetsleder",""]
+],
+"AUGUST":[
+["HMS","Planlegge og gjennomføre sikkerhetsøvelse","Ledelse",""],
+["HMS","Vernerunde mottak","Ledelse","x"],
+["Sosial","Kostratall publiseres og legges frem","Fagansvarlig","x"],
+["Ledelse","Evaluering av serviceklager 1. halvår","Ledelse","x"],
+["Ledelse","Halvårsevaluering av virksomhetsplan","Ledelse","x"],
+["Øko","Rapport 2. tertial","Enhetsleder",""],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. august)","Enhetsleder",""]
+],
+"SEPTEMBER":[
+["HMS","Medarbeidersamtaler 3. kvartal","Ledelse",""],
+["Øko","Tertialrapport kommune (2. tertial)","Enhetsleder",""],
+["Ledelse","Revidering av samhandlingsdokument","Ledelse","x"],
+["Ledelse","Partnerskapsmøte","Ledelse","x"],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Ledelse","MBA-møte (04.09.2025)","Ledelse",""],
+["Ledelse","MBA-møte (25.09.2025)","Ledelse",""]
+],
+"OKTOBER":[
+["HMS","Brannøvelse","Ledelse",""],
+["HMS","Evaluere innkomne avvik siste halvår","Ledelse","x"],
+["Øko","Rapport til kommunen","Enhetsleder",""],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. oktober)","Enhetsleder",""],
+["Ledelse","MBA-møte (16.10.2025)","Ledelse",""]
+],
+"NOVEMBER":[
+["HMS","Revidere lokal sikkerhets- og beredskapsinstruks","Ledelse","x"],
+["Ledelse","Ferieplanlegging 1. halvår inkl. sommerferie","Ledelse",""],
+["Ledelse","Resultat- og utviklingsdialog","Ledelse","x"],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Øko","Månedsrapportering økonomi (12. november)","Enhetsleder",""],
+["Ledelse","MBA-møte (06.11.2025)","Ledelse",""],
+["Ledelse","MBA-møte (27.11.2025) – Gjennomgang av Beredskapsplan","Ledelse",""]
+],
+"DESEMBER":[
+["Ledelse","Utviklingssamtale for alle medarbeidere – Kompasset","Ledelse",""],
+["HMS","Revidering av lokal HMS-rutine","Ledelse","x"],
+["Ledelse","Evaluere ledergruppas arbeid","Ledelse",""],
+["Øko","Årsavslutning / årsrapportering kommune","Enhetsleder","x"],
+["Ledelse","Partnerskapsmøte","Enhetsleder","x"],
+["HMS","Fellesfagdag første mandag","Ledelse",""],
+["Ledelse","MBA-møte (18.12.2025)","Ledelse",""]
+]
+};
+
+const container = document.getElementById("container");
+
+// GENERER MÅNEDENE
+months.forEach(month => {
+    const box = document.createElement("div");
+    box.className = "month-box";
+
+    box.innerHTML = `
+        <div class="month-title">${month}</div>
+        <table id="table-${month}">
+            <tr>
+                <th class="col-tema">Tema</th>
+                <th class="col-hva">Hva skal gjøres</th>
+                <th class="col-ansvar">Ansvarlig</th>
+                <th class="col-mba">MBA</th>
+            </tr>
+        </table>
+        <button class="add-row" onclick="addRow('${month}')">Legg til rad</button>
+    `;
+
+    container.appendChild(box);
+
+    data[month].forEach(row => addRow(month, row));
+});
+
+// LEGG TIL RAD
+function addRow(month, values=["","","",""]) {
+    const table = document.getElementById("table-" + month);
+    const tr = document.createElement("tr");
+
+    values.forEach((v, i) => {
+        const td = document.createElement("td");
+        td.contentEditable = true;
+        td.innerText = v;
+
+        if (i === 3) td.style.textAlign = "center";
+
+        td.oninput = save;
+        tr.appendChild(td);
+    });
+
+    table.appendChild(tr);
+    save();
+}
+
+// LAGRE
+function save() {
+    localStorage.setItem("arshjulNavLand", container.innerHTML);
+}
+
+// LAST LAGRET
+window.onload = () => {
+    const saved = localStorage.getItem("arshjulNavLand");
+    if (saved) container.innerHTML = saved;
+};
+
+// PDF HELE ÅRET
+function downloadFullPDF() {
+    const element = document.getElementById("container");
+    html2pdf().from(element).save("Arshjul_Nav_Land.pdf");
+}
+
+document.getElementById("yearTitle").addEventListener("input", save);
+
+</script>
+
+</body>
+</html>
